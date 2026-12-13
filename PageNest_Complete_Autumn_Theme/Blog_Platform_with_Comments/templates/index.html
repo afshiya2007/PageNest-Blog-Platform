@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | PageNest{% endblock %}
+{% block content %}
+{% if current_user.is_authenticated %}
+<div class="autumn-dashboard">
+  <aside class="autumn-sidebar">
+    <a class="autumn-brand" href="{{ url_for('index') }}">
+      <span class="autumn-brand-icon">▤</span>
+      <strong>PageNest</strong>
+      <small>Blog Platform</small>
+    </a>
+    <nav class="autumn-menu" aria-label="Dashboard navigation">
+      <a class="active" href="{{ url_for('index') }}"><span>⌂</span>Dashboard</a>
+      <a href="{{ url_for('new_post') }}"><span>✎</span>Create Post</a>
+      <a href="{{ url_for('my_posts') }}"><span>▤</span>My Posts</a>
+      <a href="{{ url_for('my_comments') }}"><span>☏</span>My Comments</a>
+      <a href="{{ url_for('logout') }}"><span>⇥</span>Logout</a>
+    </nav>
+    <div class="sidebar-quote">“Write. Share. Inspire.”<span>──── ♥ ────</span></div>
+  </aside>
+
+  <section class="autumn-main">
+    <div class="autumn-topline">
+      <span class="topline-note">A little space for your stories</span>
+      <div class="profile-pill"><span class="profile-dot">{{ current_user.username[0]|upper }}</span>Hello, <strong>{{ current_user.username }}</strong> <span class="profile-chevron">⌄</span></div>
+    </div>
+
+    <section class="autumn-hero">
+      <div class="autumn-hero-copy">
+        <p class="autumn-eyebrow">WELCOME TO YOUR WRITING SPACE</p>
+        <h1>Welcome to PageNest!</h1>
+        <p>Share your thoughts, explore new ideas, and be part of our growing community.</p>
+        <span class="hero-flourish">────── ♡ ──────</span>
+      </div>
+      <div class="autumn-hero-art" aria-hidden="true">
+        <span class="hero-leaf leaf-a">🍁</span><span class="hero-leaf leaf-b">🍂</span>
+        <span class="book-stack"><span>☕</span></span>
+      </div>
+    </section>
+
+    <section class="autumn-stats" aria-label="Community statistics">
+      <article class="autumn-stat"><span class="stat-icon">▤</span><div><strong>{{ total_posts }}</strong><small>Total Posts</small></div></article>
+      <article class="autumn-stat"><span class="stat-icon">☏</span><div><strong>{{ total_comments }}</strong><small>Total Comments</small></div></article>
+      <article class="autumn-stat"><span class="stat-icon">♟</span><div><strong>{{ total_users }}</strong><small>Total Users</small></div></article>
+      <article class="autumn-stat"><span class="stat-icon">✎</span><div><strong>{{ my_posts_total }}</strong><small>My Posts</small></div></article>
+    </section>
+
+    <div class="autumn-section-title"><h2><span>🍁</span> Recent Activity</h2><a href="{{ url_for('new_post') }}">＋ Create Post</a></div>
+    {% if posts %}
+      <div class="autumn-activity-list">
+      {% for post in posts[:5] %}
+        <article class="autumn-activity">
+          <span class="activity-icon">✒</span>
+          <div class="activity-copy">
+            <h3>{{ post.title }}</h3>
+            <p class="activity-meta">Posted by {{ post.author.username }} · {{ post.created_at.strftime('%d %b %Y, %H:%M') }}</p>
+            <p class="activity-excerpt">{{ post.content|truncate(115) }}</p>
+          </div>
+          <a class="autumn-view-button" href="{{ url_for('view_post', post_id=post.id) }}">View Post <span>→</span></a>
+        </article>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="autumn-empty"><span>✎</span><h3>Your first story starts here</h3><p>Create a post and it will appear in Recent Activity.</p><a class="autumn-view-button" href="{{ url_for('new_post') }}">Create Post →</a></div>
+    {% endif %}
+    <div class="autumn-footer">© 2026 PageNest. All rights reserved. <span>♥</span></div>
+  </section>
+  <div class="autumn-decoration decoration-left" aria-hidden="true">🍁　🍂</div>
+  <div class="autumn-decoration decoration-right" aria-hidden="true">🍂　🍁</div>
+</div>
+{% else %}
+<section class="hero">
+  <div class="hero-copy"><p class="eyebrow">A COMMUNITY OF CURIOUS MINDS</p><h1>Every story has<br><em>a place here.</em></h1><p class="hero-text">Read fresh ideas, share what you learn, and join the conversation.</p>
+  <a class="button" href="{{ url_for('register') }}">Start writing <span>→</span></a>
+  </div><div class="hero-art"><div class="art-card card-one">✍️<span>Ideas</span></div><div class="art-card card-two">☕<span>Stories</span></div><div class="art-circle">P</div></div>
+</section>
+<div class="section-heading"><div><p class="eyebrow">THE LATEST</p><h2>Recent stories</h2></div><span class="muted">{{ posts|length }} post(s)</span></div>
+{% if posts %}
+<div class="post-grid">
+{% for post in posts %}
+<article class="post-card"><div class="post-meta"><span class="avatar">{{ post.author.username[0]|upper }}</span><span>{{ post.author.username }}</span><span>·</span><span>{{ post.created_at.strftime('%d %b %Y') }}</span></div>
+<h3><a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a></h3><p class="excerpt">{{ post.content|truncate(175) }}</p>
+<div class="post-card-bottom"><a class="read-link" href="{{ url_for('view_post', post_id=post.id) }}">Read story →</a><span>◌ {{ post.comments|length }} comments</span></div></article>
+{% endfor %}
+</div>
+{% else %}<div class="empty-state"><div class="empty-icon">✎</div><h3>No stories yet</h3><p>Be the first person to share something with the community.</p><a class="button" href="{{ url_for('register') }}">Create an account</a></div>{% endif %}
+{% endif %}
+{% endblock %}
